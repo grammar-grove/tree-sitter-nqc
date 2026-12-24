@@ -1,0 +1,171 @@
+================================
+Defines, globals and a main task
+================================
+
+#define CRUISE 5
+int bumps;
+
+task main() // entry
+{
+  SetSensor(SENSOR_2, SENSOR_TOUCH);
+  start watcher;
+  repeat (3)
+  {
+    zigzag();
+  }
+  until (bumps > 2);
+  stop watcher;
+}
+
+---
+
+(translation_unit
+  (preproc_def
+    (identifier)
+    (preproc_arg))
+  (declaration
+    (primitive_type)
+    (identifier))
+  (task_definition
+    (identifier)
+    (parameter_list)
+    (comment)
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)
+            (identifier))))
+      (start_statement
+        (identifier))
+      (repeat_statement
+        (parenthesized_expression
+          (number_literal))
+        (compound_statement
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list)))))
+      (until_statement
+        (parenthesized_expression
+          (binary_expression
+            (identifier)
+            (number_literal)))
+        (expression_statement))
+      (stop_statement
+        (identifier)))))
+
+===========
+Subroutines
+===========
+
+sub zigzag()
+{
+  OnFwd(OUT_B);
+  Wait(CRUISE);
+}
+
+---
+
+(translation_unit
+  (subroutine_definition
+    (identifier)
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)))))))
+
+====================================
+Resource access and event monitoring
+====================================
+
+task watcher()
+{
+  while (true)
+  {
+    acquire (ACQUIRE_OUT_B)
+    {
+      OnRev(OUT_B);
+    }
+    catch
+    {
+      Off(OUT_B);
+    }
+    monitor (EVENT_MASK(1))
+    {
+      Wait(250);
+    }
+    catch (EVENT_MASK(1))
+    {
+      bumps++;
+    }
+    catch
+    {
+      PlaySound(SOUND_CLICK);
+    }
+  }
+}
+
+---
+
+(translation_unit
+  (task_definition
+    (identifier)
+    (parameter_list)
+    (compound_statement
+      (while_statement
+        (parenthesized_expression
+          (true))
+        (compound_statement
+          (acquire_statement
+            (parenthesized_expression
+              (identifier))
+            (compound_statement
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (argument_list
+                    (identifier)))))
+            (catch_clause
+              (compound_statement
+                (expression_statement
+                  (call_expression
+                    (identifier)
+                    (argument_list
+                      (identifier)))))))
+          (monitor_statement
+            (parenthesized_expression
+              (call_expression
+                (identifier)
+                (argument_list
+                  (number_literal))))
+            (compound_statement
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (argument_list
+                    (number_literal)))))
+            (catch_clause
+              (call_expression
+                (identifier)
+                (argument_list
+                  (number_literal)))
+              (compound_statement
+                (expression_statement
+                  (update_expression
+                    (identifier)))))
+            (catch_clause
+              (compound_statement
+                (expression_statement
+                  (call_expression
+                    (identifier)
+                    (argument_list
+                      (identifier))))))))))))

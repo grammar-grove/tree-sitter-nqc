@@ -1,0 +1,90 @@
+====================================
+Control statements inside a function
+====================================
+
+void steer(int delay, const int power)
+{
+  if (power > 0) until (delay == 0); else stop watcher;
+  switch (delay) { case 1: start main; break; default: repeat (power) Toggle(OUT_A); }
+}
+
+---
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (if_statement
+        (parenthesized_expression
+          (binary_expression
+            (identifier)
+            (number_literal)))
+        (until_statement
+          (parenthesized_expression
+            (binary_expression
+              (identifier)
+              (number_literal)))
+          (expression_statement))
+        (else_clause
+          (stop_statement
+            (identifier))))
+      (switch_statement
+        (parenthesized_expression
+          (identifier))
+        (compound_statement
+          (case_statement
+            (number_literal)
+            (start_statement
+              (identifier))
+            (break_statement))
+          (case_statement
+            (repeat_statement
+              (parenthesized_expression
+                (identifier))
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (argument_list
+                    (identifier)))))))))))
+
+=============================
+Repeat and until at top level
+=============================
+
+repeat (4) { Toggle(OUT_C); }
+until (ready == 1);
+start blinker;
+stop blinker;
+
+---
+
+(translation_unit
+  (repeat_statement
+    (parenthesized_expression
+      (number_literal))
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))))
+  (until_statement
+    (parenthesized_expression
+      (binary_expression
+        (identifier)
+        (number_literal)))
+    (expression_statement))
+  (start_statement
+    (identifier))
+  (stop_statement
+    (identifier)))

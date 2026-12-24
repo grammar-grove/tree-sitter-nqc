@@ -1,0 +1,12 @@
+#define CRUISE 5
+//      ^ definition.macro
+int bumps;
+//  ^ definition.variable
+void steer(int delay) { Wait(delay); }
+//   ^ definition.function
+//                      ^ reference.call
+sub zigzag() { OnFwd(OUT_B); }
+//  ^ definition.function
+//             ^ reference.call
+task main() { steer(CRUISE); }
+//   ^ definition.function

@@ -1,0 +1,18 @@
+#define CRUISE 5
+// <- keyword
+task main() // entry
+// <- keyword
+//   ^ function
+{
+  // Drive forward.
+  // <- comment
+  start watcher;
+//^ keyword
+  repeat (3) zigzag();
+//^ keyword
+//        ^ number
+//           ^ function
+}
+sub zigzag() { }
+// <- keyword
+//  ^ function
