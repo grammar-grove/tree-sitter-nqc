@@ -21,6 +21,7 @@ export default grammar(C, {
         $.start_statement,
         $.stop_statement,
         $.repeat_statement,
+        $.asm_statement,
       ),
 
     _top_level_statement: ($, original) =>
@@ -32,7 +33,25 @@ export default grammar(C, {
         $.start_statement,
         $.stop_statement,
         $.repeat_statement,
+        $.asm_statement,
       ),
+
+    _declaration_modifiers: ($, original) => choice(original, "__nolist"),
+
+    // NQC passes arguments by reference, as in `int &x`; C has no such declarator. ~keep
+    parameter_declaration: ($) =>
+      seq(
+        $._declaration_specifiers,
+        optional(field("declarator", choice($._declarator, $._abstract_declarator, $.reference_declarator))),
+        repeat($.attribute_specifier),
+      ),
+
+    reference_declarator: ($) => prec.right(seq("&", optional($._declarator))),
+
+    // Bytecode written out byte by byte: `asm { 0x13, $sensor : 0x03000200 };`. ~keep
+    asm_statement: ($) => prec.right(seq("asm", "{", commaSep1($.asm_operand), optional(","), "}", optional(";"))),
+
+    asm_operand: ($) => seq(field("value", $.expression), optional(seq(":", field("source", $.expression)))),
 
     task_definition: ($) =>
       seq(
@@ -67,3 +86,14 @@ export default grammar(C, {
     stop_statement: ($) => seq("stop", field("task", $.identifier), ";"),
   },
 });
+
+/**
+ * One or more comma-separated repetitions of a rule.
+ *
+ * @param {Rule} rule
+ *
+ * @returns {SeqRule}
+ */
+function commaSep1(rule) {
+  return seq(rule, repeat(seq(",", rule)));
+}

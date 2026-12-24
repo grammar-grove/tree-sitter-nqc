@@ -21,6 +21,12 @@ This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg
 pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
 `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
+## Known limitations
+
+The grammar extends C, so it also accepts C that the NQC compiler rejects, such as pointers and `struct`. As in
+tree-sitter-c, macros are not expanded: a `#define` body is one token, and a macro that expands to part of a statement
+can give an error.
+
 ## Develop
 
 Install [mise](https://mise.jdx.dev) and a C compiler, then:

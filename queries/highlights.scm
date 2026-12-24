@@ -33,6 +33,8 @@
 "__typeof_unqual__" @keyword
 "_BitInt" @keyword
 "_Pragma" @keyword
+"asm" @keyword
+"__nolist" @keyword
 
 "#define" @keyword
 "#elif" @keyword

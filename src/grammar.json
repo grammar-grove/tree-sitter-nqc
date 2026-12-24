@@ -3612,24 +3612,33 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "storage_class_specifier"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "storage_class_specifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "type_qualifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "attribute_specifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "attribute_declaration"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "ms_declspec_modifier"
+            }
+          ]
         },
         {
-          "type": "SYMBOL",
-          "name": "type_qualifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "attribute_specifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "attribute_declaration"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "ms_declspec_modifier"
+          "type": "STRING",
+          "value": "__nolist"
         }
       ]
     },
@@ -6548,6 +6557,10 @@
                   {
                     "type": "SYMBOL",
                     "name": "_abstract_declarator"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "reference_declarator"
                   }
                 ]
               }
@@ -6686,6 +6699,10 @@
         {
           "type": "SYMBOL",
           "name": "repeat_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "asm_statement"
         }
       ]
     },
@@ -6781,6 +6798,10 @@
         {
           "type": "SYMBOL",
           "name": "repeat_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "asm_statement"
         }
       ]
     },
@@ -10578,6 +10599,139 @@
           }
         ]
       }
+    },
+    "reference_declarator": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "&"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_declarator"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "asm_statement": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "asm"
+          },
+          {
+            "type": "STRING",
+            "value": "{"
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "asm_operand"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": ","
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "asm_operand"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ","
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "STRING",
+            "value": "}"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ";"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "asm_operand": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "value",
+          "content": {
+            "type": "SYMBOL",
+            "name": "expression"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": ":"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "source",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "expression"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
     },
     "task_definition": {
       "type": "SEQ",

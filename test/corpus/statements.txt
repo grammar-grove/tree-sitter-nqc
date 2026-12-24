@@ -88,3 +88,75 @@ stop blinker;
     (identifier))
   (stop_statement
     (identifier)))
+
+===
+Reference parameters
+===
+
+void reset(int &count, const int &limit)
+{
+  count = limit;
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (reference_declarator
+            (identifier)))
+        (parameter_declaration
+          (type_qualifier)
+          type: (primitive_type)
+          declarator: (reference_declarator
+            (identifier)))))
+    body: (compound_statement
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (identifier))))))
+
+===
+Bytecode blocks
+===
+
+__nolist void beep(const int &p)
+{
+  asm { 0x51, 2 };
+  asm { 0x13, $p : 0x03000200, p << 5 }
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          type: (primitive_type)
+          declarator: (reference_declarator
+            (identifier)))))
+    body: (compound_statement
+      (asm_statement
+        (asm_operand
+          value: (number_literal))
+        (asm_operand
+          value: (number_literal)))
+      (asm_statement
+        (asm_operand
+          value: (number_literal))
+        (asm_operand
+          value: (identifier)
+          source: (number_literal))
+        (asm_operand
+          value: (binary_expression
+            left: (identifier)
+            right: (number_literal)))))))
