@@ -1,5 +1,5 @@
 // Vendored from https://github.com/grammar-grove/tree-sitter-c (grammar.js) ~keep
-// at 19dc78dd03d4fc15d45f32e0ed5776130c639282 by grammar-grove's grammars:sync. Do not edit: change grammar.js. ~keep
+// at 4c83205f89a80ac16779267fdf19ab51a6b23d45 by grammar-grove's grammars:sync. Do not edit: change grammar.js. ~keep
 // Copyright (c) 2014 Max Brunsfeld ~keep
 // Copyright (c) 2026 Grammar Grove contributors ~keep
 // MIT license, see ../LICENSE. ~keep
@@ -696,6 +696,7 @@ const cGrammar = grammar({
           "void",
           "size_t",
           "ssize_t",
+          "wchar_t",
           "ptrdiff_t",
           "intptr_t",
           "uintptr_t",
@@ -704,7 +705,7 @@ const cGrammar = grammar({
           "max_align_t",
           ...[8, 16, 32, 64].map((n) => `int${n}_t`),
           ...[8, 16, 32, 64].map((n) => `uint${n}_t`),
-          ...[8, 16, 32, 64].map((n) => `char${n}_t`),
+          ...[8, 16, 32].map((n) => `char${n}_t`),
         ),
       ),
 
@@ -1071,7 +1072,10 @@ const cGrammar = grammar({
     sizeof_expression: ($) =>
       prec(
         PREC.SIZEOF,
-        seq("sizeof", choice(field("value", $.expression), seq("(", field("type", $.type_descriptor), ")"))),
+        seq(
+          "sizeof",
+          choice(field("value", prec.dynamic(1, $.expression)), seq("(", field("type", $.type_descriptor), ")")),
+        ),
       ),
 
     alignof_expression: ($) =>
