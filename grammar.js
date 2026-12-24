@@ -10,7 +10,50 @@ export default grammar(C, {
   name: "nqc",
 
   rules: {
-    _top_level_item: ($, original) => choice(original, $.task_definition, $.subroutine_definition),
+    _top_level_item: ($, original) =>
+      choice(original, $.task_definition, $.subroutine_definition, $.resource_definition),
+
+    // The body of a conditional directive is made of block items. ~keep
+    _block_item: ($, original) => choice(original, alias($._directive_leftover, $.preproc_arg)),
+
+    // The compiler's own headers write `#ifdef A || defined(B)`; the preprocessor ignores what follows the name. ~keep
+    _directive_leftover: (_) => token(/\|\|[ \t]*defined[^\n]*/),
+
+    // Raw data for the brick, such as a sound or an animation: `__res 1 beep { 1, 2 }`. ~keep
+    resource_definition: ($) =>
+      prec.right(
+        seq(
+          "__res",
+          field("type", $.expression),
+          field("name", $.identifier),
+          "{",
+          optional(seq(commaSep1($.expression), optional(","))),
+          "}",
+          optional(";"),
+        ),
+      ),
+
+    expression: ($, original) => choice(original, $.value_expression, $.indirect_expression),
+
+    // `@n` reads the value that the source number `n` names. ~keep
+    value_expression: ($) => prec.right(14, seq("@", field("argument", $.expression))),
+
+    indirect_expression: ($) =>
+      prec(17, seq("@@", "(", field("address", $.expression), ")", "[", field("index", $.expression), "]")),
+
+    // `||=` assigns the absolute value and `+-=` the sign. ~keep
+    assignment_expression: ($, original) =>
+      choice(
+        original,
+        prec.right(
+          -2,
+          seq(
+            field("left", $._assignment_left_expression),
+            field("operator", choice("||=", "+-=")),
+            field("right", $.expression),
+          ),
+        ),
+      ),
 
     _non_case_statement: ($, original) =>
       choice(
@@ -51,7 +94,8 @@ export default grammar(C, {
     // Bytecode written out byte by byte: `asm { 0x13, $sensor : 0x03000200 };`. ~keep
     asm_statement: ($) => prec.right(seq("asm", "{", commaSep1($.asm_operand), optional(","), "}", optional(";"))),
 
-    asm_operand: ($) => seq(field("value", $.expression), optional(seq(":", field("source", $.expression)))),
+    asm_operand: ($) =>
+      seq(optional("$"), field("value", $.expression), optional(seq(":", field("source", $.expression)))),
 
     task_definition: ($) =>
       seq(

@@ -169,3 +169,109 @@ task watcher()
                     (identifier)
                     (argument_list
                       (identifier))))))))))))
+
+===
+Absolute value and sign assignments
+===
+
+void f(int a, int b)
+{
+  a ||= b - 1;
+  a +-= b;
+}
+
+---
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (binary_expression
+            (identifier)
+            (number_literal))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (identifier))))))
+
+===
+Source values, indirection and bytecode sources
+===
+
+task main()
+{
+  x = @(0x20005) + @@(2)[i];
+  asm { 0x14, $ (a + 1) : b };
+}
+
+---
+
+(translation_unit
+  (task_definition
+    (identifier)
+    (parameter_list)
+    (compound_statement
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (binary_expression
+            (value_expression
+              (parenthesized_expression
+                (number_literal)))
+            (indirect_expression
+              (number_literal)
+              (identifier)))))
+      (asm_statement
+        (asm_operand
+          (number_literal))
+        (asm_operand
+          (parenthesized_expression
+            (binary_expression
+              (identifier)
+              (number_literal)))
+          (identifier))))))
+
+===
+Resources
+===
+
+__res 1 beep { 0x01, 0x02, }
+
+---
+
+(translation_unit
+  (resource_definition
+    (number_literal)
+    (identifier)
+    (number_literal)
+    (number_literal)))
+
+===
+Text after the name of a conditional directive
+===
+
+#ifdef A || defined(B)
+int x;
+#endif
+
+---
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (preproc_arg)
+    (declaration
+      (primitive_type)
+      (identifier))))

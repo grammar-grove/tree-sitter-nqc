@@ -127,7 +127,15 @@
   "catch"
   "start"
   "stop"
+  "__res"
 ] @keyword
+
+[
+  "||="
+  "+-="
+  "@"
+  "@@"
+] @operator
 
 (task_definition
   name: (identifier) @function)
