@@ -81,6 +81,10 @@
             {
               "type": "SYMBOL",
               "name": "pragma_operator"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "preproc_cplusplus_guard"
             }
           ]
         },
@@ -168,6 +172,10 @@
             {
               "type": "SYMBOL",
               "name": "pragma_operator"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "preproc_cplusplus_guard"
             }
           ]
         },
@@ -254,6 +262,18 @@
           }
         },
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_preproc_gap"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
           "type": "FIELD",
           "name": "value",
           "content": {
@@ -273,7 +293,7 @@
           "type": "IMMEDIATE_TOKEN",
           "content": {
             "type": "PATTERN",
-            "value": "[ \\t]*\\r?\\n"
+            "value": "\\r?\\n"
           }
         }
       ]
@@ -307,6 +327,18 @@
           }
         },
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_preproc_gap"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
           "type": "FIELD",
           "name": "value",
           "content": {
@@ -326,10 +358,17 @@
           "type": "IMMEDIATE_TOKEN",
           "content": {
             "type": "PATTERN",
-            "value": "[ \\t]*\\r?\\n"
+            "value": "\\r?\\n"
           }
         }
       ]
+    },
+    "_preproc_gap": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[ \\t]+"
+      }
     },
     "preproc_params": {
       "type": "SEQ",
@@ -355,6 +394,19 @@
                       "name": "identifier"
                     },
                     {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "identifier"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "..."
+                        }
+                      ]
+                    },
+                    {
                       "type": "STRING",
                       "value": "..."
                     }
@@ -375,6 +427,19 @@
                           {
                             "type": "SYMBOL",
                             "name": "identifier"
+                          },
+                          {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "identifier"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "..."
+                              }
+                            ]
                           },
                           {
                             "type": "STRING",
@@ -398,6 +463,64 @@
         }
       ]
     },
+    "preproc_cplusplus_guard": {
+      "type": "TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "#[ \\t]*(ifdef[ \\t]+__cplusplus|if[ \\t]+defined[ \\t]*\\(?[ \\t]*__cplusplus[ \\t]*\\)?)"
+          },
+          {
+            "type": "PATTERN",
+            "value": "([ \\t\\r\\n]|\\/\\/[^\\n]*\\n|\\/\\*([^*]|\\*+[^*/])*\\*+\\/)*"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "extern"
+                  },
+                  {
+                    "type": "PATTERN",
+                    "value": "([ \\t\\r\\n]|\\/\\/[^\\n]*\\n|\\/\\*([^*]|\\*+[^*/])*\\*+\\/)*"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "\"C\""
+                  },
+                  {
+                    "type": "PATTERN",
+                    "value": "([ \\t\\r\\n]|\\/\\/[^\\n]*\\n|\\/\\*([^*]|\\*+[^*/])*\\*+\\/)*"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "{"
+                  }
+                ]
+              },
+              {
+                "type": "STRING",
+                "value": "}"
+              }
+            ]
+          },
+          {
+            "type": "PATTERN",
+            "value": "([ \\t\\r\\n]|\\/\\/[^\\n]*\\n|\\/\\*([^*]|\\*+[^*/])*\\*+\\/)*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "#[ \\t]*endif"
+          }
+        ]
+      }
+    },
     "preproc_call": {
       "type": "SEQ",
       "members": [
@@ -408,6 +531,18 @@
             "type": "SYMBOL",
             "name": "preproc_directive"
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_preproc_gap"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "FIELD",
@@ -429,7 +564,7 @@
           "type": "IMMEDIATE_TOKEN",
           "content": {
             "type": "PATTERN",
-            "value": "[ \\t]*\\r?\\n"
+            "value": "\\r?\\n"
           }
         }
       ]
@@ -5130,6 +5265,13 @@
           }
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute_specifier"
+          }
+        },
+        {
           "type": "STRING",
           "value": "="
         },
@@ -5330,6 +5472,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "atomic_type_specifier"
+        },
+        {
+          "type": "SYMBOL",
           "name": "bit_int_specifier"
         },
         {
@@ -5394,6 +5540,31 @@
               "name": "expression"
             }
           ]
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "atomic_type_specifier": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "_Atomic"
+        },
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "type_descriptor"
+          }
         },
         {
           "type": "STRING",
@@ -7519,6 +7690,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "va_arg_expression"
+        },
+        {
+          "type": "SYMBOL",
           "name": "generic_expression"
         },
         {
@@ -8763,6 +8938,43 @@
           }
         ]
       }
+    },
+    "va_arg_expression": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "va_arg"
+        },
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "FIELD",
+          "name": "list",
+          "content": {
+            "type": "SYMBOL",
+            "name": "expression"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ","
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "type_descriptor"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
     },
     "offsetof_expression": {
       "type": "PREC",

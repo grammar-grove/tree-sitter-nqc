@@ -1,11 +1,15 @@
+// Vendored from https://github.com/grammar-grove/tree-sitter-c (grammar.js) ~keep
+// at 19dc78dd03d4fc15d45f32e0ed5776130c639282 by grammar-grove's grammars:sync. Do not edit: change grammar.js. ~keep
+// Copyright (c) 2014 Max Brunsfeld ~keep
+// Copyright (c) 2026 Grammar Grove contributors ~keep
+// MIT license, see ../LICENSE. ~keep
+
 /**
  * @file C grammar for tree-sitter
  * @author Max Brunsfeld <maxbrunsfeld@gmail.com>
  * @author Amaan Qureshi <amaanq12@gmail.com>
  * @license MIT
  */
-
-// Copied from grammar-grove/tree-sitter-c at 4d84c6e6f408a261e0d8abd315c305ddab0781a3, which grammar.js extends. ~keep
 
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
@@ -106,6 +110,7 @@ const cGrammar = grammar({
         $.preproc_function_def,
         $.preproc_call,
         $.pragma_operator,
+        $.preproc_cplusplus_guard,
       ),
 
     _block_item: ($) =>
@@ -125,6 +130,7 @@ const cGrammar = grammar({
         $.preproc_function_def,
         $.preproc_call,
         $.pragma_operator,
+        $.preproc_cplusplus_guard,
       ),
 
     // Preprocesser
@@ -148,8 +154,9 @@ const cGrammar = grammar({
       seq(
         preprocessor("define"),
         field("name", $.identifier),
+        optional($._preproc_gap),
         field("value", optional($.preproc_arg)),
-        token.immediate(/[ \t]*\r?\n/),
+        token.immediate(/\r?\n/),
       ),
 
     preproc_function_def: ($) =>
@@ -157,17 +164,35 @@ const cGrammar = grammar({
         preprocessor("define"),
         field("name", $.identifier),
         field("parameters", $.preproc_params),
+        optional($._preproc_gap),
         field("value", optional($.preproc_arg)),
-        token.immediate(/[ \t]*\r?\n/),
+        token.immediate(/\r?\n/),
       ),
 
-    preproc_params: ($) => seq(token.immediate("("), commaSep(choice($.identifier, "...")), ")"),
+    // The blank before a directive's argument is its own token: left to `extras`, an empty
+    // argument followed by blanks would swallow the next line, and folded into the newline
+    // token it would become part of `preproc_arg`.
+    _preproc_gap: (_) => token.immediate(/[ \t]+/),
+
+    // `args...` is the GNU spelling of a named variable argument list
+    preproc_params: ($) =>
+      seq(token.immediate("("), commaSep(choice($.identifier, seq($.identifier, "..."), "...")), ")"),
+
+    // The halves of a `#ifdef __cplusplus` / `extern "C" {` / `#endif` wrapper. Its braces are
+    // split across two conditionals, so each half is one token.
+    preproc_cplusplus_guard: (_) => {
+      const gap = /([ \t\r\n]|\/\/[^\n]*\n|\/\*([^*]|\*+[^*/])*\*+\/)*/;
+      const condition = /#[ \t]*(ifdef[ \t]+__cplusplus|if[ \t]+defined[ \t]*\(?[ \t]*__cplusplus[ \t]*\)?)/;
+      const body = choice(seq("extern", gap, '"C"', gap, "{"), "}");
+      return token(seq(condition, gap, body, gap, /#[ \t]*endif/));
+    },
 
     preproc_call: ($) =>
       seq(
         field("directive", $.preproc_directive),
+        optional($._preproc_gap),
         field("argument", optional($.preproc_arg)),
-        token.immediate(/[ \t]*\r?\n/),
+        token.immediate(/\r?\n/),
       ),
 
     ...preprocIf("", ($) => $._block_item),
@@ -575,7 +600,12 @@ const cGrammar = grammar({
       ),
 
     init_declarator: ($) =>
-      seq(field("declarator", $._declarator), "=", field("value", choice($.initializer_list, $.expression))),
+      seq(
+        field("declarator", $._declarator),
+        repeat($.attribute_specifier),
+        "=",
+        field("value", choice($.initializer_list, $.expression)),
+      ),
 
     compound_statement: ($) => seq("{", repeat($._block_item), "}"),
 
@@ -617,6 +647,7 @@ const cGrammar = grammar({
         $.union_specifier,
         $.enum_specifier,
         $.typeof_specifier,
+        $.atomic_type_specifier,
         $.bit_int_specifier,
         $.macro_type_specifier,
         $.sized_type_specifier,
@@ -632,6 +663,9 @@ const cGrammar = grammar({
         choice($.type_descriptor, $.expression),
         ")",
       ),
+
+    // `_Atomic(T)`; without the parentheses `_Atomic` is a qualifier
+    atomic_type_specifier: ($) => seq("_Atomic", "(", field("type", $.type_descriptor), ")"),
 
     // C23 bit-precise integers: _BitInt(N), unsigned _BitInt(N)
     bit_int_specifier: ($) => seq("_BitInt", "(", $.expression, ")"),
@@ -919,6 +953,7 @@ const cGrammar = grammar({
         $.sizeof_expression,
         $.alignof_expression,
         $.offsetof_expression,
+        $.va_arg_expression,
         $.generic_expression,
         $.subscript_expression,
         $.call_expression,
@@ -1047,6 +1082,10 @@ const cGrammar = grammar({
           seq("(", field("type", $.type_descriptor), ")"),
         ),
       ),
+
+    // `va_arg` takes a type name, which is not an expression
+    va_arg_expression: ($) =>
+      seq("va_arg", "(", field("list", $.expression), ",", field("type", $.type_descriptor), ")"),
 
     offsetof_expression: ($) =>
       prec(

@@ -1,0 +1,80 @@
+================================================================================
+Named variadic macro parameter
+================================================================================
+
+#define trace(fmt, args...) SendMessage(args)
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier)
+      (identifier))
+    (preproc_arg)))
+
+================================================================================
+C++ linkage guard
+================================================================================
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int speed;
+
+#ifdef __cplusplus
+}
+#endif
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_cplusplus_guard)
+  (declaration
+    (primitive_type)
+    (identifier))
+  (preproc_cplusplus_guard))
+
+================================================================================
+Atomic type and va_arg
+================================================================================
+
+_Atomic(int) counter;
+int first = va_arg(ap, int);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (atomic_type_specifier
+      (type_descriptor
+        (primitive_type)))
+    (identifier))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (va_arg_expression
+        (identifier)
+        (type_descriptor
+          (primitive_type))))))
+
+================================================================================
+Attribute before an initializer
+================================================================================
+
+int speed __attribute__((unused)) = 3;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (attribute_specifier
+        (argument_list
+          (identifier)))
+      (number_literal))))

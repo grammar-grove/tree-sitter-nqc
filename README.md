@@ -12,8 +12,9 @@ The grammar starts from the source files of
 `14e6da1627aaef21d2b2aa0c37d04269766dcc1d`. Upstream history was not carried over, and the tests here were written
 anew. The repository is not a fork: do not merge upstream into it.
 
-`grammar/c.js` is the C grammar that NQC extends, copied from
-[grammar-grove/tree-sitter-c](https://github.com/grammar-grove/tree-sitter-c) so that generating needs no packages.
+`grammar/c.js` is the C grammar that NQC extends, vendored from
+[grammar-grove/tree-sitter-c](https://github.com/grammar-grove/tree-sitter-c) by `mise run grammars:sync` in the
+polyrepo so that generating needs no packages. Do not edit it; change `grammar.js`.
 
 ## Use
 
