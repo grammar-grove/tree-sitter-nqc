@@ -594,6 +594,10 @@
         {
           "type": "system_lib_string",
           "named": true
+        },
+        {
+          "type": "type_descriptor",
+          "named": true
         }
       ]
     }
@@ -1462,6 +1466,10 @@
           {
             "type": "expression",
             "named": true
+          },
+          {
+            "type": "preproc_defined",
+            "named": true
           }
         ]
       },
@@ -1471,6 +1479,10 @@
         "types": [
           {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "preproc_defined",
             "named": true
           }
         ]
@@ -1485,6 +1497,10 @@
           },
           {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "preproc_defined",
             "named": true
           }
         ]
@@ -1529,6 +1545,10 @@
             "named": true
           },
           {
+            "type": "macro_modifier",
+            "named": true
+          },
+          {
             "type": "ms_call_modifier",
             "named": true
           },
@@ -1563,6 +1583,10 @@
         },
         {
           "type": "attribute_specifier",
+          "named": true
+        },
+        {
+          "type": "macro_modifier",
           "named": true
         },
         {
@@ -1740,9 +1764,13 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "attribute_declaration",
+          "named": true
+        },
         {
           "type": "attribute_specifier",
           "named": true
@@ -1774,6 +1802,20 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attribute_declaration",
+          "named": true
+        },
+        {
+          "type": "attribute_specifier",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -1876,6 +1918,10 @@
         },
         {
           "type": "bitfield_clause",
+          "named": true
+        },
+        {
+          "type": "macro_modifier",
           "named": true
         },
         {
@@ -2097,6 +2143,10 @@
         {
           "type": "identifier",
           "named": true
+        },
+        {
+          "type": "macro_modifier",
+          "named": true
         }
       ]
     }
@@ -2150,6 +2200,10 @@
         },
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "macro_modifier",
           "named": true
         },
         {
@@ -2613,7 +2667,7 @@
     },
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "declaration",
@@ -2870,6 +2924,10 @@
           "named": true
         },
         {
+          "type": "macro_modifier",
+          "named": true
+        },
+        {
           "type": "ms_declspec_modifier",
           "named": true
         },
@@ -2994,6 +3052,10 @@
       "types": [
         {
           "type": "attribute_declaration",
+          "named": true
+        },
+        {
+          "type": "macro_modifier",
           "named": true
         },
         {
@@ -3159,6 +3221,10 @@
           },
           {
             "type": "char_literal",
+            "named": true
+          },
+          {
+            "type": "conditional_expression",
             "named": true
           },
           {
@@ -3530,6 +3596,10 @@
           },
           {
             "type": "char_literal",
+            "named": true
+          },
+          {
+            "type": "conditional_expression",
             "named": true
           },
           {
@@ -4108,6 +4178,10 @@
       "required": false,
       "types": [
         {
+          "type": "attribute_declaration",
+          "named": true
+        },
+        {
           "type": "attribute_specifier",
           "named": true
         },
@@ -4220,7 +4294,7 @@
         "required": true,
         "types": [
           {
-            "type": "compound_statement",
+            "type": "statement",
             "named": true
           }
         ]
@@ -4507,6 +4581,10 @@
       "required": false,
       "types": [
         {
+          "type": "macro_modifier",
+          "named": true
+        },
+        {
           "type": "type_qualifier",
           "named": true
         }
@@ -4618,6 +4696,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "attribute_declaration",
+          "named": true
+        },
         {
           "type": "attribute_specifier",
           "named": true
@@ -5055,6 +5137,18 @@
     "named": false
   },
   {
+    "type": "_Null_unspecified",
+    "named": false
+  },
+  {
+    "type": "_Nullable",
+    "named": false
+  },
+  {
+    "type": "_Nullable_result",
+    "named": false
+  },
+  {
     "type": "_Pragma",
     "named": false
   },
@@ -5100,6 +5194,14 @@
   },
   {
     "type": "__complex__",
+    "named": false
+  },
+  {
+    "type": "__const",
+    "named": false
+  },
+  {
+    "type": "__const__",
     "named": false
   },
   {
@@ -5192,6 +5294,10 @@
   },
   {
     "type": "__vectorcall",
+    "named": false
+  },
+  {
+    "type": "__volatile",
     "named": false
   },
   {
@@ -5318,6 +5424,10 @@
   {
     "type": "long",
     "named": false
+  },
+  {
+    "type": "macro_modifier",
+    "named": true
   },
   {
     "type": "monitor",

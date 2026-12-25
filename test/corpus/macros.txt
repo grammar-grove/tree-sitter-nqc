@@ -1,0 +1,21 @@
+================================================================================
+Comment between the lines of a macro
+================================================================================
+
+#define GO(a) \
+  do { /* first */ \
+    OnFwd(a); \
+  } while (0)
+int z;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_function_def
+    name: (identifier)
+    parameters: (preproc_params
+      (identifier))
+    value: (preproc_arg))
+  (declaration
+    type: (primitive_type)
+    declarator: (identifier)))
