@@ -14,7 +14,7 @@
     }
   ],
   "metadata": {
-    "version": "2.3.1",
+    "version": "0.1.0",
     "license": "MIT",
     "description": "NQC grammar for tree-sitter",
     "authors": [
